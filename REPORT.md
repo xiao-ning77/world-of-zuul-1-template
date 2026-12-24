@@ -110,3 +110,19 @@ classDiagram
 
 对照项目代码说明中的类职责与类图（图 7-1）核对，除模板新增的 `Main` 入口类外，其余 5 个类的划分和依赖关系一致。
 
+## 二、设计缺陷分析与改进
+
+### 1. 隐性耦合实验与现象记录
+
+在原样例工程中，合法命令字集中写在 `CommandWords.validCommands` 中，而命令的实际分派写在 `Game.processCommand()` 的 `if / else if` 链中，两处必须同步修改。
+
+为验证这一缺陷，我在原始代码上仅向 `CommandWords.validCommands` 临时加入 `"look"`，不改 `Game.java`，重新编译后运行程序，依次输入 `help`、`look`、`quit`。实际输出如下：
+
+- `help` 输出的命令列表中已经出现 `look`：`go  quit  help  look`；
+- 输入 `look` 后，程序没有输出任何房间或物品信息，直接回到提示符 `> `，接着执行了 `quit`。
+
+运行现象截图见 `screenshots/real-exp1-hidden-coupling.png`（真实控制台窗口截图）。该现象说明：`Parser` 已把 `look` 判为合法命令，但 `processCommand` 中没有对应分支，命令被静默忽略；程序仍能正常编译，错误只在运行时暴露。这属于项目代码说明 7.9 节（印刷页 165）所说的隐性耦合。实验结束后已恢复 `CommandWords.java` 的原始内容。
+
+此外还观察到两处可改进之处：
+- `Room.getExitString()` 在循环中使用字符串 `+=` 拼接，并直接遍历 `HashMap.keySet()`，出口显示顺序不固定；
+- `printHelp()` 的帮助文字与命令分派逻辑一同写在 `Game` 中，命令相关逻辑分散在多个类里，不符合局部化原则。
