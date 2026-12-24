@@ -1,0 +1,112 @@
+# 软件工程实训任务一：代码规范与标注
+
+## 一、样例工程结构分析
+
+### 1. 工程概况
+
+World of Zuul 是一个基于控制台的文本冒险游戏。玩家在由房间组成的迷宫中移动，通过输入命令查看帮助、切换房间或退出游戏。样例工程共有 5 个房间和 3 条可用命令（`go`、`quit`、`help`），全部源代码位于 `src/cn/edu/whut/sept/zuul/` 包下，共 6 个 Java 类：`Main`、`Game`、`Parser`、`CommandWords`、`Command`、`Room`。
+
+我在本地 IntelliJ IDEA 中打开从远程仓库克隆的工程，运行 `cn.edu.whut.sept.zuul.Main`，依次输入 `help`、`go east`、`go west`、`quit`，程序按提示输出欢迎信息、当前房间描述、命令列表与房间切换结果，最后输出告别信息并结束。
+
+### 2. UML 类图
+
+```mermaid
+classDiagram
+    class Main {
+        +main(String[] args) void
+    }
+    class Game {
+        -Parser parser
+        -Room currentRoom
+        +Game()
+        +play() void
+        -createRooms() void
+        -printWelcome() void
+        -processCommand(Command command) boolean
+        -printHelp() void
+        -goRoom(Command command) void
+        -quit(Command command) boolean
+    }
+
+    class Parser {
+        -CommandWords commands
+        -Scanner reader
+        +Parser()
+        +getCommand() Command
+        +showCommands() void
+    }
+    class CommandWords {
+        -String[] validCommands
+        +CommandWords()
+        +isCommand(String aString) boolean
+        +showAll() void
+    }
+    class Command {
+        -String commandWord
+        -String secondWord
+        +Command(String firstWord, String secondWord)
+        +getCommandWord() String
+        +getSecondWord() String
+        +isUnknown() boolean
+        +hasSecondWord() boolean
+    }
+    class Room {
+        -String description
+        -HashMap~String, Room~ exits
+        +Room(String description)
+        +setExit(String direction, Room neighbor) void
+        +getShortDescription() String
+        +getLongDescription() String
+        -getExitString() String
+        +getExit(String direction) Room
+    }
+
+    Main --> Game : 创建并调用 play()
+    Game --> Parser : 创建并持有
+    Game --> Room : 创建并持有 currentRoom
+    Game ..> Command : 接收并判断
+    Parser --> CommandWords : 持有并校验命令字
+    Parser ..> Command : 创建
+    Room --> Room : exits 指向邻接房间
+```
+
+图中实线箭头表示对象之间的创建或持有关系，虚线箭头表示方法调用中的使用关系（依赖）。`Room` 到自身的箭头表示 `exits` 中存放的仍是 `Room` 对象，房间之间通过出口引用连成图结构。
+
+### 3. 类的职责与部件组成
+
+| 类 | 职责 | 主要成员 |
+|---|---|---|
+| `Main` | 程序入口，创建 `Game` 实例并调用 `play()` | `main` |
+| `Game` | 游戏主控类：创建并连接所有房间、维护 `currentRoom`、运行命令循环、执行各命令 | `parser`、`currentRoom`、`createRooms()`、`play()`、`printWelcome()`、`processCommand()`、`printHelp()`、`goRoom()`、`quit()` |
+| `Parser` | 读取终端输入的一行文本，按空格切词，调用 `CommandWords` 校验后生成 `Command` 对象 | `commands`、`reader`、`getCommand()`、`showCommands()` |
+| `CommandWords` | 保存合法命令字数组，提供命令字判断与列表输出 | `validCommands`（静态常量数组）、`isCommand()`、`showAll()` |
+| `Command` | 封装解析后的命令字和第二个词，提供未知命令与第二个词是否存在的判断 | `commandWord`、`secondWord`、`isUnknown()`、`hasSecondWord()` |
+| `Room` | 表示一个房间，保存房间描述与「方向—邻接房间」映射，提供出口查询和描述输出 | `description`、`exits`、`setExit()`、`getExit()`、`getShortDescription()`、`getLongDescription()`、`getExitString()` |
+
+### 4. 房间连接关系
+
+`Game.createRooms()` 创建 5 个房间并设置出口，起点为 `outside`：
+
+| 房间 | 描述 | 出口 |
+|---|---|---|
+| `outside` | outside the main entrance of the university | east → theater，south → lab，west → pub |
+| `theater` | in a lecture theater | west → outside |
+| `pub` | in the campus pub | east → outside |
+| `lab` | in a computing lab | north → outside，east → office |
+| `office` | in the computing admin office | west → lab |
+
+各出口均成对设置，形成双向通道，共 4 组：`outside ↔ theater`、`outside ↔ lab`、`outside ↔ pub`、`lab ↔ office`。
+
+### 5. 程序执行流程
+
+1. `Main.main()` 创建 `Game`；`Game` 构造器调用 `createRooms()` 建好 5 个房间及出口，并创建 `Parser`。
+2. `Game.play()` 调用 `printWelcome()`，输出欢迎信息和起点房间的长描述（房间描述与 `Exits:` 出口列表）。
+3. 主循环每轮调用 `parser.getCommand()`：读取一行输入，拆出前两个词；若第一个词在 `CommandWords.validCommands` 中，则生成包含该命令字的 `Command`，否则生成命令字为 `null` 的 `Command`。
+4. `Game.processCommand()` 先判断 `isUnknown()`，再用 `equals` 依次匹配 `help`、`go`、`quit`：
+   - `help` 调用 `printHelp()`，输出说明文字并通过 `parser.showCommands()` 打印命令列表；
+   - `go` 调用 `goRoom()`，缺少第二个词时提示 "Go where?"；否则用 `currentRoom.getExit(direction)` 查询出口，若无出口提示 "There is no door!"，若有则更新 `currentRoom` 并输出新房间描述；
+   - `quit` 调用 `quit()`，若附带第二个词提示 "Quit what?" 并继续游戏，否则返回 `true` 结束循环。
+5. 循环结束后打印 "Thank you for playing. Good bye."，程序退出。
+
+对照项目代码说明中的类职责与类图（图 7-1）核对，除模板新增的 `Main` 入口类外，其余 5 个类的划分和依赖关系一致。
+
