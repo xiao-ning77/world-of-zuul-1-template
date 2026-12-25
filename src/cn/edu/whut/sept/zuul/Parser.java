@@ -39,6 +39,11 @@ public class Parser
         }
     }
 
+    public CommandWords getCommands()
+    {
+        return commands;
+    }
+
     public void showCommands()
     {
         commands.showAll();

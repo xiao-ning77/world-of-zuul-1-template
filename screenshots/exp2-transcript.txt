@@ -1,0 +1,18 @@
+
+Welcome to the World of Zuul!
+World of Zuul is a new, incredibly boring adventure game.
+Type 'help' if you need help.
+
+You are outside the main entrance of the university.
+Exits: east south west
+> You are lost. You are alone. You wander
+around at the university.
+
+Your command words are:
+go  quit  help  
+> You are in a lecture theater.
+Exits: west
+> There is no door!
+> Go where?
+> Quit what?
+> Thank you for playing.  Good bye.

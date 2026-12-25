@@ -1,28 +1,38 @@
 package cn.edu.whut.sept.zuul;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 public class CommandWords
 {
-    private static final String[] validCommands = {
-            "go", "quit", "help"
-    };
+    private final Map<String, CommandAction> actions;
 
     public CommandWords()
     {
-        // nothing to do at the moment...
+        actions = new LinkedHashMap<>();
+        register("go", new GoCommand());
+        register("quit", new QuitCommand());
+        register("help", new HelpCommand());
+    }
+
+    public void register(String commandWord, CommandAction action)
+    {
+        actions.put(commandWord, action);
     }
 
     public boolean isCommand(String aString)
     {
-        for(int i = 0; i < validCommands.length; i++) {
-            if(validCommands[i].equals(aString))
-                return true;
-        }
-        return false;
+        return actions.containsKey(aString);
+    }
+
+    public CommandAction getAction(String commandWord)
+    {
+        return actions.get(commandWord);
     }
 
     public void showAll()
     {
-        for(String command: validCommands) {
+        for(String command : actions.keySet()) {
             System.out.print(command + "  ");
         }
         System.out.println();

@@ -126,3 +126,61 @@ classDiagram
 此外还观察到两处可改进之处：
 - `Room.getExitString()` 在循环中使用字符串 `+=` 拼接，并直接遍历 `HashMap.keySet()`，出口显示顺序不固定；
 - `printHelp()` 的帮助文字与命令分派逻辑一同写在 `Game` 中，命令相关逻辑分散在多个类里，不符合局部化原则。
+
+### 2. 改进方案：命令表与命令类
+
+针对 `processCommand()` 的 `if` 链膨胀问题，我采用命令模式进行重构：
+
+1. 新增 `CommandAction` 接口，声明 `boolean execute(Game game, Command command)`，返回值表示是否结束游戏；
+2. 将原 `Game` 中的 `printHelp()`、`goRoom()`、`quit()` 逻辑分别抽取为 `HelpCommand`、`GoCommand`、`QuitCommand`；
+3. `CommandWords` 由原先保存静态命令字数组改为保存 `Map<String, CommandAction>`，在构造器中统一注册命令字与执行对象，同时提供 `isCommand()`（供 `Parser` 校验）与 `getAction()`（供 `Game` 分派）；`Parser` 增加 `getCommands()` 暴露该表；
+4. `processCommand()` 改为：先判断 `isUnknown()`，再通过 `parser.getCommands().getAction(commandWord)` 取出命令对象并调用 `execute()`；若查不到则输出 "I don't know what you mean..."；
+5. `Game` 提供 `getParser()`、`getCurrentRoom()`、`setCurrentRoom()` 供命令类访问状态。
+
+这样命令字校验与命令执行对象共用同一张注册表，新增命令时只需新建一个实现 `CommandAction` 的类并在 `CommandWords` 构造器中添加一行 `register(...)`，不必再同时修改命令词表和 `processCommand()`。当前重构后的类关系如下：
+
+```mermaid
+classDiagram
+    class Game {
+        -Parser parser
+        -Room currentRoom
+        +play() void
+        -processCommand(Command) boolean
+        +getParser() Parser
+        +getCurrentRoom() Room
+        +setCurrentRoom(Room) void
+    }
+    class Parser {
+        -CommandWords commands
+        -Scanner reader
+        +getCommand() Command
+        +getCommands() CommandWords
+        +showCommands() void
+    }
+    class CommandWords {
+        -Map~String, CommandAction~ actions
+        +CommandWords()
+        +register(String, CommandAction) void
+        +isCommand(String) boolean
+        +getAction(String) CommandAction
+        +showAll() void
+    }
+    class CommandAction {
+        <<interface>>
+        +execute(Game, Command) boolean
+    }
+    class HelpCommand
+    class GoCommand
+    class QuitCommand
+
+    Game --> Parser
+    Parser --> CommandWords
+    CommandWords --> CommandAction : 注册并查表调用
+    CommandAction <|.. HelpCommand
+    CommandAction <|.. GoCommand
+    CommandAction <|.. QuitCommand
+```
+
+### 3. 重构后的回归验证
+
+重构完成后，输入 `help`、`go east`、`go north`、`go`、`quit something`、`quit` 验证原有行为，输出分别为：命令列表、`theater` 房间描述、"There is no door!"、"Go where?"、"Quit what?" 与告别信息，与重构前一致。运行现象截图见 `screenshots/real-exp2-refactor-regression.png`（真实控制台窗口截图），完整输出文本见 `screenshots/exp2-transcript.txt`。
