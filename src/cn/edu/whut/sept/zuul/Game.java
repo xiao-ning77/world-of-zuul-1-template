@@ -55,6 +55,13 @@ public class Game
 
         office.setExit("west", lab);
 
+        // place items in rooms
+        outside.addItem("key", new Item("key", "a brass key", 3));
+        theater.addItem("book", new Item("book", "a heavy textbook", 8));
+        pub.addItem("coin", new Item("coin", "a gold coin", 1));
+        lab.addItem("laptop", new Item("laptop", "a laptop", 15));
+        office.addItem("paper", new Item("paper", "a report paper", 2));
+
         currentRoom = outside;  // start game outside
     }
 

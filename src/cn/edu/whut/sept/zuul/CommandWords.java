@@ -13,6 +13,7 @@ public class CommandWords
         register("go", new GoCommand());
         register("quit", new QuitCommand());
         register("help", new HelpCommand());
+        register("look", new LookCommand());
     }
 
     public void register(String commandWord, CommandAction action)

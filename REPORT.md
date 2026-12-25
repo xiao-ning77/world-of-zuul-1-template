@@ -184,3 +184,12 @@ classDiagram
 ### 3. 重构后的回归验证
 
 重构完成后，输入 `help`、`go east`、`go north`、`go`、`quit something`、`quit` 验证原有行为，输出分别为：命令列表、`theater` 房间描述、"There is no door!"、"Go where?"、"Quit what?" 与告别信息，与重构前一致。运行现象截图见 `screenshots/real-exp2-refactor-regression.png`（真实控制台窗口截图），完整输出文本见 `screenshots/exp2-transcript.txt`。
+
+## 三、功能扩充实现说明
+
+### 1. 扩充一：房间物品与 look 命令
+
+- 新增 `Item` 类，包含名称 `name`、描述 `description` 和重量 `weight`，提供 `getLongDescription()` 输出单件物品信息。
+- `Room` 新增 `Map<String, Item> items` 及 `addItem()`、`getItem()`、`removeItem()`、`getItems()`、`getItemCount()`、`getTotalItemWeight()` 方法，使一个房间可存放任意数量的物件。
+- `Game.createRooms()` 为 5 个房间各放置一件普通物件（key、book、coin、laptop、paper）。
+- 新增 `LookCommand`，打印 `currentRoom.getLongDescription()` 与房间内所有物件及总重量；房间无物件时输出 "There is nothing here."。
