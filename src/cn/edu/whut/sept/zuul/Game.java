@@ -13,10 +13,15 @@
  */
 package cn.edu.whut.sept.zuul;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+
 public class Game
 {
     private Parser parser;
     private Room currentRoom;
+    private Room startRoom;
+    private Deque<Room> history;
 
     /**
      * 创建游戏并初始化内部数据和解析器.
@@ -24,6 +29,7 @@ public class Game
     public Game()
     {
         createRooms();
+        history = new ArrayDeque<>();
         parser = new Parser();
     }
 
@@ -63,6 +69,7 @@ public class Game
         office.addItem("paper", new Item("paper", "a report paper", 2));
 
         currentRoom = outside;  // start game outside
+        startRoom = outside;
     }
 
     /**
@@ -129,5 +136,15 @@ public class Game
     public void setCurrentRoom(Room room)
     {
         this.currentRoom = room;
+    }
+
+    public Room getStartRoom()
+    {
+        return startRoom;
+    }
+
+    public Deque<Room> getHistory()
+    {
+        return history;
     }
 }

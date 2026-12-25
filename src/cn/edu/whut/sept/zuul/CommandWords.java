@@ -14,6 +14,7 @@ public class CommandWords
         register("quit", new QuitCommand());
         register("help", new HelpCommand());
         register("look", new LookCommand());
+        register("back", new BackCommand());
     }
 
     public void register(String commandWord, CommandAction action)

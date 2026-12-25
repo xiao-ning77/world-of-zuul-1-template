@@ -193,3 +193,9 @@ classDiagram
 - `Room` 新增 `Map<String, Item> items` 及 `addItem()`、`getItem()`、`removeItem()`、`getItems()`、`getItemCount()`、`getTotalItemWeight()` 方法，使一个房间可存放任意数量的物件。
 - `Game.createRooms()` 为 5 个房间各放置一件普通物件（key、book、coin、laptop、paper）。
 - 新增 `LookCommand`，打印 `currentRoom.getLongDescription()` 与房间内所有物件及总重量；房间无物件时输出 "There is nothing here."。
+
+### 2. 扩充二：高级 back 命令
+
+- `Game` 新增 `Deque<Room> history` 记录移动前的房间，每次 `GoCommand` 成功切换房间前把旧房间压栈。
+- 新增 `BackCommand`，弹出栈顶房间并切换过去；当回退到起点 `startRoom` 时清空历史栈，再次输入 `back` 输出 "You are already at the starting room."。
+- 连续使用 `back` 即可逐层回退多个房间，直到回到游戏起点。

@@ -17,6 +17,7 @@ public class GoCommand implements CommandAction
             System.out.println("There is no door!");
         }
         else {
+            game.getHistory().push(game.getCurrentRoom());
             game.setCurrentRoom(nextRoom);
             System.out.println(nextRoom.getLongDescription());
         }
