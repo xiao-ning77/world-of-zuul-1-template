@@ -14,6 +14,7 @@ public class BackCommand implements CommandAction
         else {
             Room previousRoom = history.pop();
             game.setCurrentRoom(previousRoom);
+            game.getPlayer().setCurrentRoom(previousRoom);
             if(previousRoom == game.getStartRoom()) {
                 history.clear();
             }

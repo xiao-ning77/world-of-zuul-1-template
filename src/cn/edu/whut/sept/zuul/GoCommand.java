@@ -19,6 +19,7 @@ public class GoCommand implements CommandAction
         else {
             game.getHistory().push(game.getCurrentRoom());
             game.setCurrentRoom(nextRoom);
+            game.getPlayer().setCurrentRoom(nextRoom);
             System.out.println(nextRoom.getLongDescription());
         }
         return false;

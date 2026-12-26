@@ -197,5 +197,13 @@ classDiagram
 ### 2. 扩充二：高级 back 命令
 
 - `Game` 新增 `Deque<Room> history` 记录移动前的房间，每次 `GoCommand` 成功切换房间前把旧房间压栈。
-- 新增 `BackCommand`，弹出栈顶房间并切换过去；当回退到起点 `startRoom` 时清空历史栈，再次输入 `back` 输出 "You are already at the starting room."。
+- 新增 `BackCommand`，弹出栈顶房间并切换过去，同时同步 `player.currentRoom`；当回退到起点 `startRoom` 时清空历史栈，再次输入 `back` 输出 "You are already at the starting room."。
 - 连续使用 `back` 即可逐层回退多个房间，直到回到游戏起点。
+
+### 3. 扩充三：Player 类与物品操作命令
+
+- 新增 `Player` 类，保存姓名、当前房间、随身物品 `Map<String, Item>` 和负重上限 `weightLimit`（初始 20），提供 `getTotalWeight()`、`canCarry()`、`increaseWeightLimit()`、`addItem()`、`removeItem()`、`removeAllItems()` 等方法。
+- `TakeCommand`：按名称从当前房间拾取物件，拾取前用 `canCarry()` 判断总重量是否超过上限；超重时输出 "Too heavy! ..." 且不改变房间与玩家状态。
+- `DropCommand`：按名称丢弃一件物品回当前房间，或输入 `drop all` 丢弃全部物品。
+- `ItemsCommand`：分别打印当前房间内所有物件及总重量、玩家随身携带的所有物件及总重量与负重上限。
+- `EatCookieCommand`：在 `Game.createRooms()` 中用 `Random` 随机选一个房间放置名称为 `cookie` 的魔法饼干（重量 1）；玩家拾取后输入 `eat cookie` 可吃掉饼干，负重上限增加 10，并输出新的上限。为便于复现实验，`Game` 支持通过系统属性 `zuul.seed` 固定随机种子，未设置时每局仍随机放置。

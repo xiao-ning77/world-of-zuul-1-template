@@ -15,6 +15,10 @@ public class CommandWords
         register("help", new HelpCommand());
         register("look", new LookCommand());
         register("back", new BackCommand());
+        register("take", new TakeCommand());
+        register("drop", new DropCommand());
+        register("items", new ItemsCommand());
+        register("eat", new EatCookieCommand());
     }
 
     public void register(String commandWord, CommandAction action)

@@ -14,13 +14,17 @@
 package cn.edu.whut.sept.zuul;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
+import java.util.List;
+import java.util.Random;
 
 public class Game
 {
     private Parser parser;
     private Room currentRoom;
     private Room startRoom;
+    private Player player;
     private Deque<Room> history;
 
     /**
@@ -29,6 +33,7 @@ public class Game
     public Game()
     {
         createRooms();
+        player = new Player("Player", currentRoom);
         history = new ArrayDeque<>();
         parser = new Parser();
     }
@@ -67,6 +72,19 @@ public class Game
         pub.addItem("coin", new Item("coin", "a gold coin", 1));
         lab.addItem("laptop", new Item("laptop", "a laptop", 15));
         office.addItem("paper", new Item("paper", "a report paper", 2));
+
+        // randomly place a magic cookie in one of the rooms
+        // 可通过系统属性 zuul.seed 固定随机种子，便于测试与演示；默认每局随机
+        List<Room> allRooms = new ArrayList<>();
+        allRooms.add(outside);
+        allRooms.add(theater);
+        allRooms.add(pub);
+        allRooms.add(lab);
+        allRooms.add(office);
+        String seedProperty = System.getProperty("zuul.seed");
+        Random random = (seedProperty == null) ? new Random() : new Random(Long.parseLong(seedProperty));
+        Room cookieRoom = allRooms.get(random.nextInt(allRooms.size()));
+        cookieRoom.addItem("cookie", new Item("cookie", "a magic cookie", 1));
 
         currentRoom = outside;  // start game outside
         startRoom = outside;
@@ -146,5 +164,10 @@ public class Game
     public Deque<Room> getHistory()
     {
         return history;
+    }
+
+    public Player getPlayer()
+    {
+        return player;
     }
 }
