@@ -207,3 +207,9 @@ classDiagram
 - `DropCommand`：按名称丢弃一件物品回当前房间，或输入 `drop all` 丢弃全部物品。
 - `ItemsCommand`：分别打印当前房间内所有物件及总重量、玩家随身携带的所有物件及总重量与负重上限。
 - `EatCookieCommand`：在 `Game.createRooms()` 中用 `Random` 随机选一个房间放置名称为 `cookie` 的魔法饼干（重量 1）；玩家拾取后输入 `eat cookie` 可吃掉饼干，负重上限增加 10，并输出新的上限。为便于复现实验，`Game` 支持通过系统属性 `zuul.seed` 固定随机种子，未设置时每局仍随机放置。
+
+## 四、源代码标注
+
+按 Javadoc 规范对全部源代码完成标注，包括新引入的 `CommandAction`、`Item`、`Player` 及 9 个命令实现类，以及原有的 `Main`、`Game`、`Parser`、`CommandWords`、`Command`、`Room` 六个类。包说明单独写在 `package-info.java` 中。
+
+标注遵循以下结构：`package` 声明与 `import` 在前，类注释紧邻类声明，包含职责说明、`@author` 与 `@version`；方法注释写明功能、`@param` 与 `@return`；默认构造器也补充了说明。使用 JDK 的 `javadoc` 工具生成 API 文档时，全部 18 个类（连同 `package-info.java` 共 19 个源文件）均无错误、无警告。

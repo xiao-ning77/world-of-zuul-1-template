@@ -1,3 +1,12 @@
+package cn.edu.whut.sept.zuul;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+
 /**
  * 该类是“World-of-Zuul”应用程序的主类。
  * 《World of Zuul》是一款简单的文本冒险游戏。用户可以在一些房间组成的迷宫中探险。
@@ -6,18 +15,11 @@
  * 如果想开始执行这个游戏，用户需要创建Game类的一个实例并调用“play”方法。
  *
  * Game类的实例将创建并初始化所有其他类:它创建所有房间，并将它们连接成迷宫；它创建解析器
- * 接收用户输入，并将用户输入转换成命令后开始运行游戏。
+ * 接收用户输入，并将用户输入转换成命令后开始运行游戏；它通过命令表把命令分派给各个命令类执行。
  *
  * @author  Michael Kölling and David J. Barnes
  * @version 1.0
  */
-package cn.edu.whut.sept.zuul;
-
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Deque;
-import java.util.List;
-import java.util.Random;
 
 public class Game
 {
@@ -28,7 +30,7 @@ public class Game
     private Deque<Room> history;
 
     /**
-     * 创建游戏并初始化内部数据和解析器.
+     * 创建游戏并初始化内部数据、房间、玩家、历史栈、解析器与命令表.
      */
     public Game()
     {
@@ -39,7 +41,7 @@ public class Game
     }
 
     /**
-     * 创建所有房间对象并连接其出口用以构建迷宫.
+     * 创建所有房间对象并连接其出口用以构建迷宫，同时向房间中放置物件.
      */
     private void createRooms()
     {
@@ -141,33 +143,57 @@ public class Game
         return action.execute(this, command);
     }
 
+    /**
+     * 返回命令解析器。
+     * @return 命令解析器
+     */
     public Parser getParser()
     {
         return parser;
     }
 
+    /**
+     * 返回玩家当前所在房间。
+     * @return 玩家当前所在房间
+     */
     public Room getCurrentRoom()
     {
         return currentRoom;
     }
 
+    /**
+     * 更新玩家当前所在房间.
+     * @param room 新的当前房间
+     */
     public void setCurrentRoom(Room room)
     {
         this.currentRoom = room;
     }
 
+    /**
+     * 返回游戏起点房间。
+     * @return 游戏起点房间
+     */
     public Room getStartRoom()
     {
         return startRoom;
     }
 
-    public Deque<Room> getHistory()
-    {
-        return history;
-    }
-
+    /**
+     * 返回玩家对象。
+     * @return 玩家对象
+     */
     public Player getPlayer()
     {
         return player;
+    }
+
+    /**
+     * 返回保存移动历史的栈，栈顶为上一个房间。
+     * @return 保存移动历史的栈，栈顶为上一个房间
+     */
+    public Deque<Room> getHistory()
+    {
+        return history;
     }
 }

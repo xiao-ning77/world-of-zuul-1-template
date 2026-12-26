@@ -1,7 +1,28 @@
 package cn.edu.whut.sept.zuul;
 
+/**
+ * 执行 items 命令，打印当前房间内所有物件及总重量，以及玩家随身所有物件及总重量。
+ *
+ * @author 实训扩充实现
+ * @version 1.0
+ */
+
 public class ItemsCommand implements CommandAction
 {
+    /**
+     * 创建 ItemsCommand 实例。
+     */
+    public ItemsCommand()
+    {
+    }
+
+    /**
+     * 分别输出房间物品与玩家随身物品的清单和重量统计。
+     *
+     * @param game 当前游戏实例
+     * @param command 待执行的命令
+     * @return 始终返回 false，items 命令不结束游戏
+     */
     @Override
     public boolean execute(Game game, Command command)
     {
