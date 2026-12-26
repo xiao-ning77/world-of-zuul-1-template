@@ -213,3 +213,22 @@ classDiagram
 按 Javadoc 规范对全部源代码完成标注，包括新引入的 `CommandAction`、`Item`、`Player` 及 9 个命令实现类，以及原有的 `Main`、`Game`、`Parser`、`CommandWords`、`Command`、`Room` 六个类。包说明单独写在 `package-info.java` 中。
 
 标注遵循以下结构：`package` 声明与 `import` 在前，类注释紧邻类声明，包含职责说明、`@author` 与 `@version`；方法注释写明功能、`@param` 与 `@return`；默认构造器也补充了说明。使用 JDK 的 `javadoc` 工具生成 API 文档时，全部 18 个类（连同 `package-info.java` 共 19 个源文件）均无错误、无警告。
+
+## 五、单元测试
+
+在 `src/test/cn/edu/whut/sept/zuul/GameTest.java` 中编写了 10 个 JUnit 4 测试用例，依赖的 `junit-4.13.2.jar` 与 `hamcrest-core-2.2.jar` 放在项目 `lib/` 目录中。测试通过重定向 `System.in` 与 `System.out` 驱动 `Game.play()`，并使用系统属性 `zuul.seed=2026` 固定魔法饼干的位置，使结果可复现。
+
+| 测试方法 | 覆盖内容 |
+|---|---|
+| `testRoomExitsAndItems` | 房间出口设置与查询、物品增删及总重量统计 |
+| `testParserWithValidAndUnknownCommands` | 合法命令、未知命令与空输入的解析结果 |
+| `testGoCommandUpdatesRoomAndHistory` | `go` 切换房间、历史栈记录与玩家当前房间同步 |
+| `testBackCommandReturnsToStart` | 连续 `back` 逐层回退至起点并清空历史栈 |
+| `testPlayerWeightLimitAndOverweightTake` | 拾取超重时拒绝并保持状态不变 |
+| `testEatCookieRaisesWeightLimit` | 拾取并吃掉魔法饼干后负重上限由 20 提升至 30 |
+| `testDropAndDropAll` | 按名称丢弃与 `drop all` 全丢后物品归属与总重量 |
+| `testCommandWordsAndActionsShareOneRegistry` | 命令字校验与命令执行对象来自同一注册表，验证隐性耦合已消除 |
+| `testLookCommandListsRoomItems` | `look` 输出房间物件清单及总重量 |
+| `testItemsCommandPrintsRoomAndPlayerWeights` | `items` 同时输出房间与玩家随身物件及总重量 |
+
+使用 JUnitCore 运行全部测试，结果 `OK (10 tests)`，全部通过。
