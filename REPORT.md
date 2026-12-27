@@ -132,30 +132,26 @@ classDiagram
 针对 `processCommand()` 的 `if` 链膨胀问题，我采用命令模式进行重构：
 
 1. 新增 `CommandAction` 接口，声明 `boolean execute(Game game, Command command)`，返回值表示是否结束游戏；
-2. 将原 `Game` 中的 `printHelp()`、`goRoom()`、`quit()` 逻辑分别抽取为 `HelpCommand`、`GoCommand`、`QuitCommand`；
-3. `CommandWords` 由原先保存静态命令字数组改为保存 `Map<String, CommandAction>`，在构造器中统一注册命令字与执行对象，同时提供 `isCommand()`（供 `Parser` 校验）与 `getAction()`（供 `Game` 分派）；`Parser` 增加 `getCommands()` 暴露该表；
+2. 将原 `Game` 中的 `printHelp()`、`goRoom()`、`quit()` 逻辑分别抽取为 `HelpCommand`、`GoCommand`、`QuitCommand`，连同扩充命令一起实现 `CommandAction`；
+3. `CommandWords` 由原先保存静态命令字数组改为保存 `Map<String, CommandAction>`，在构造器中统一注册命令字与执行对象，同时提供 `isCommand()`（供 `Parser` 校验）和 `getAction()`（供 `Game` 分派）；`Parser` 增加 `getCommands()` 暴露该表；
 4. `processCommand()` 改为：先判断 `isUnknown()`，再通过 `parser.getCommands().getAction(commandWord)` 取出命令对象并调用 `execute()`；若查不到则输出 "I don't know what you mean..."；
-5. `Game` 提供 `getParser()`、`getCurrentRoom()`、`setCurrentRoom()` 供命令类访问状态。
+5. `Game` 提供 `getParser()`、`getCurrentRoom()`、`setCurrentRoom()`、`getPlayer()`、`getHistory()`、`getStartRoom()` 供命令类访问状态。
 
-这样命令字校验与命令执行对象共用同一张注册表，新增命令时只需新建一个实现 `CommandAction` 的类并在 `CommandWords` 构造器中添加一行 `register(...)`，不必再同时修改命令词表和 `processCommand()`。当前重构后的类关系如下：
+这样命令字校验与命令执行对象共用同一张注册表，新增命令时只需新建一个实现 `CommandAction` 的类并在 `CommandWords` 构造器中添加一行 `register(...)`，不必再同时修改命令词表和 `processCommand()`。命令执行类与 `Game` 的关系如下：
 
 ```mermaid
 classDiagram
     class Game {
         -Parser parser
         -Room currentRoom
-        +play() void
+        -Player player
+        -Deque~Room~ history
         -processCommand(Command) boolean
-        +getParser() Parser
-        +getCurrentRoom() Room
-        +setCurrentRoom(Room) void
     }
     class Parser {
         -CommandWords commands
-        -Scanner reader
         +getCommand() Command
         +getCommands() CommandWords
-        +showCommands() void
     }
     class CommandWords {
         -Map~String, CommandAction~ actions
@@ -172,6 +168,12 @@ classDiagram
     class HelpCommand
     class GoCommand
     class QuitCommand
+    class LookCommand
+    class BackCommand
+    class TakeCommand
+    class DropCommand
+    class ItemsCommand
+    class EatCookieCommand
 
     Game --> Parser
     Parser --> CommandWords
@@ -179,13 +181,23 @@ classDiagram
     CommandAction <|.. HelpCommand
     CommandAction <|.. GoCommand
     CommandAction <|.. QuitCommand
+    CommandAction <|.. LookCommand
+    CommandAction <|.. BackCommand
+    CommandAction <|.. TakeCommand
+    CommandAction <|.. DropCommand
+    CommandAction <|.. ItemsCommand
+    CommandAction <|.. EatCookieCommand
 ```
+
+同时把 `Room.exits`、`Room.items` 与 `Player.items` 改为 `LinkedHashMap`，`getExitString()` 改用 `StringBuilder` 拼接，使出口与物品的输出顺序保持稳定并减少临时字符串对象。
 
 ### 3. 重构后的回归验证
 
-重构完成后，输入 `help`、`go east`、`go north`、`go`、`quit something`、`quit` 验证原有行为，输出分别为：命令列表、`theater` 房间描述、"There is no door!"、"Go where?"、"Quit what?" 与告别信息，与重构前一致。运行现象截图见 `screenshots/real-exp2-refactor-regression.png`（真实控制台窗口截图），完整输出文本见 `screenshots/exp2-transcript.txt`。
+重构完成后，输入 `help`、`go east`、`go north`、`go`、`quit something`、`quit` 验证原有行为，输出分别为：命令列表、`theater` 房间描述、"There is no door!"、"Go where?"、"Quit what?" 与告别信息，与重构前一致。运行现象截图见 `screenshots/real-exp2-refactor-regression.png`（真实控制台窗口截图）。
 
 ## 三、功能扩充实现说明
+
+按照任务要求，完成了 3 项扩充：房间物品与 `look` 命令、高级 `back` 命令、`Player` 类与 `take` / `drop` / `items` / `eat cookie` 命令。
 
 ### 1. 扩充一：房间物品与 look 命令
 
@@ -207,6 +219,106 @@ classDiagram
 - `DropCommand`：按名称丢弃一件物品回当前房间，或输入 `drop all` 丢弃全部物品。
 - `ItemsCommand`：分别打印当前房间内所有物件及总重量、玩家随身携带的所有物件及总重量与负重上限。
 - `EatCookieCommand`：在 `Game.createRooms()` 中用 `Random` 随机选一个房间放置名称为 `cookie` 的魔法饼干（重量 1）；玩家拾取后输入 `eat cookie` 可吃掉饼干，负重上限增加 10，并输出新的上限。为便于复现实验，`Game` 支持通过系统属性 `zuul.seed` 固定随机种子，未设置时每局仍随机放置。
+
+扩充后的全部类关系如下：
+
+```mermaid
+classDiagram
+    class Main {
+        +main(String[] args) void
+    }
+    class Game {
+        -Parser parser
+        -Room currentRoom
+        -Room startRoom
+        -Player player
+        -Deque~Room~ history
+        +play() void
+        -processCommand(Command) boolean
+    }
+    class Parser {
+        -CommandWords commands
+        -Scanner reader
+        +getCommand() Command
+        +getCommands() CommandWords
+    }
+    class CommandWords {
+        -Map~String, CommandAction~ actions
+        +register(String, CommandAction) void
+        +isCommand(String) boolean
+        +getAction(String) CommandAction
+        +showAll() void
+    }
+    class Command {
+        -String commandWord
+        -String secondWord
+        +isUnknown() boolean
+    }
+    class CommandAction {
+        <<interface>>
+        +execute(Game, Command) boolean
+    }
+    class Room {
+        -String description
+        -Map~String, Room~ exits
+        -Map~String, Item~ items
+        +getExit(String) Room
+        +addItem(String, Item) void
+    }
+    class Item {
+        -String name
+        -String description
+        -int weight
+    }
+    class Player {
+        -String name
+        -Room currentRoom
+        -Map~String, Item~ items
+        -int weightLimit
+        +canCarry(Item) boolean
+    }
+    class HelpCommand
+    class GoCommand
+    class QuitCommand
+    class LookCommand
+    class BackCommand
+    class TakeCommand
+    class DropCommand
+    class ItemsCommand
+    class EatCookieCommand
+
+    Main --> Game
+    Game --> Parser
+    Game --> Room
+    Game --> Player
+    Game ..> Command
+    Parser --> CommandWords
+    CommandWords --> CommandAction : 注册并查表调用
+    Parser ..> Command
+    Room --> Room : exits
+    Room --> Item : items
+    Player --> Item : items
+    CommandAction <|.. HelpCommand
+    CommandAction <|.. GoCommand
+    CommandAction <|.. QuitCommand
+    CommandAction <|.. LookCommand
+    CommandAction <|.. BackCommand
+    CommandAction <|.. TakeCommand
+    CommandAction <|.. DropCommand
+    CommandAction <|.. ItemsCommand
+    CommandAction <|.. EatCookieCommand
+```
+
+### 4. 综合运行演示
+
+使用固定种子 `zuul.seed=2026`（该局魔法饼干位于 `office`）依次执行下列操作，运行现象截图见 `screenshots/real-exp3-extensions.png`（真实控制台窗口截图），完整输出文本见 `screenshots/exp3-transcript.txt`：
+
+1. `help` 输出 9 条命令；`look` 与 `items` 显示起点房间物品 `key`（重量 3）及玩家初始负重 0/20；
+2. `take key`、`go east`、`take book` 后，玩家携带 key 与 book 共重 11；
+3. `go south` 到 `lab` 后执行 `take laptop`（重量 15），输出 "Too heavy! You are carrying 11 and the limit is 20."，玩家负重仍为 11，说明超重时状态未被修改；
+4. `go east` 到 `office` 后连续执行 3 次 `back`，依次回到 `lab`、`outside`，第三次输出 "You are already at the starting room."，说明逐层回退到起点后停止；
+5. `go south`、`go east` 再次到达 `office`，`look` 显示 `paper` 与 `cookie`；`take cookie`、`eat cookie` 后输出 "You ate the magic cookie. Your weight limit is now 30."；
+6. `go west` 回 `lab` 后再执行 `take laptop` 成功，`items` 显示携带总重量 26、上限 30；`drop book` 与 `drop all` 后房间物品总重量恢复为 26，玩家携带为 0。
 
 ## 四、源代码标注
 

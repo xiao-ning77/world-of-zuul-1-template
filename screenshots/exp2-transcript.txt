@@ -9,7 +9,7 @@ Exits: east south west
 around at the university.
 
 Your command words are:
-go  quit  help  
+go  quit  help  look  back  take  drop  items  eat  
 > You are in a lecture theater.
 Exits: west
 > There is no door!

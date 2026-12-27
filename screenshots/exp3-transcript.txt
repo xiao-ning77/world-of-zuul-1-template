@@ -1,0 +1,70 @@
+
+Welcome to the World of Zuul!
+World of Zuul is a new, incredibly boring adventure game.
+Type 'help' if you need help.
+
+You are outside the main entrance of the university.
+Exits: east south west
+> You are lost. You are alone. You wander
+around at the university.
+
+Your command words are:
+go  quit  help  look  back  take  drop  items  eat  
+> You are outside the main entrance of the university.
+Exits: east south west
+Items in this room (total weight 3):
+  key: a brass key (weight 3)
+> You take the key.
+> Items in this room (total weight 0):
+  (none)
+You are carrying (total weight 3, limit 20):
+  key: a brass key (weight 3)
+> You are in a lecture theater.
+Exits: west
+> You take the book.
+> You are outside the main entrance of the university.
+Exits: east south west
+> You are in a computing lab.
+Exits: north east
+> Too heavy! You are carrying 11 and the limit is 20.
+> You are in the computing admin office.
+Exits: west
+> You are in a computing lab.
+Exits: north east
+> You are outside the main entrance of the university.
+Exits: east south west
+> You are already at the starting room.
+> You are in a computing lab.
+Exits: north east
+> You are in the computing admin office.
+Exits: west
+> You are in the computing admin office.
+Exits: west
+Items in this room (total weight 3):
+  paper: a report paper (weight 2)
+  cookie: a magic cookie (weight 1)
+> You take the cookie.
+> You ate the magic cookie. Your weight limit is now 30.
+> Items in this room (total weight 2):
+  paper: a report paper (weight 2)
+You are carrying (total weight 11, limit 30):
+  key: a brass key (weight 3)
+  book: a heavy textbook (weight 8)
+> You are in a computing lab.
+Exits: north east
+> You take the laptop.
+> Items in this room (total weight 0):
+  (none)
+You are carrying (total weight 26, limit 30):
+  key: a brass key (weight 3)
+  book: a heavy textbook (weight 8)
+  laptop: a laptop (weight 15)
+> You dropped the book.
+> You dropped everything.
+> Items in this room (total weight 26):
+  book: a heavy textbook (weight 8)
+  key: a brass key (weight 3)
+  laptop: a laptop (weight 15)
+You are carrying (total weight 0, limit 30):
+  (none)
+> Thank you for playing.  Good bye.
